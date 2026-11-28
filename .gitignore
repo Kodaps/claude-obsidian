@@ -153,3 +153,6 @@ _attachments/
 .vault-meta/mode.*.tmp
 # Project-scope MCP config may carry commands or credentials; never commit the live file.
 .mcp.json
+
+# graft's local graph cache — regenerable, not committed (run `graft build`).
+/graft/
