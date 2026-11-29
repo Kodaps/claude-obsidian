@@ -17,6 +17,19 @@ DRAGONSCALE = ROOT / "scripts/setup-dragonscale.sh"
 SETUP_VAULT = ROOT / "scripts/setup-vault.sh"
 
 
+def clean_env() -> dict[str, str]:
+    """Return the host environment without vault-selection or logging overrides.
+
+    A developer shell may export CLAUDE_OBSIDIAN_VAULT, which outranks the
+    working directory and would point these tests at a real vault.
+    """
+    return {
+        key: value
+        for key, value in os.environ.items()
+        if not key.startswith("CLAUDE_OBSIDIAN_")
+    }
+
+
 class SetupWrapperTests(unittest.TestCase):
     def vault(self, parent: Path) -> Path:
         vault = parent / "vault"
@@ -31,6 +44,7 @@ class SetupWrapperTests(unittest.TestCase):
         return subprocess.run(
             ["bash", str(script), *arguments],
             cwd=vault,
+            env=clean_env(),
             text=True,
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
@@ -48,7 +62,7 @@ class SetupWrapperTests(unittest.TestCase):
             encoding="utf-8",
         )
         fake_python.chmod(0o755)
-        environment = os.environ.copy()
+        environment = clean_env()
         environment["PATH"] = f"{fake_bin}{os.pathsep}{environment.get('PATH', '')}"
         return subprocess.run(
             ["bash", str(SETUP_VAULT), *arguments],

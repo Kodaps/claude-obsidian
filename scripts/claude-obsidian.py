@@ -28,6 +28,11 @@ if sys.argv[1:] == ["hook", "stop"]:
     from claude_obsidian.hook_adapter import emit_stop_status, force_utf8_stdio
 
     force_utf8_stdio()
+    # Default-off activity recording reads hook stdin only after opt-in.
+    if os.environ.get("CLAUDE_OBSIDIAN_ACTIVITY_LOG") == "1":
+        from claude_obsidian.activity import record_hook_stdin
+
+        record_hook_stdin(plugin_root=PLUGIN_ROOT)
     raise SystemExit(emit_stop_status(plugin_root=PLUGIN_ROOT))
 
 from claude_obsidian.cli import main

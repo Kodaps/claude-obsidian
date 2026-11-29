@@ -7,6 +7,14 @@ implementation record for older releases.
 
 ## [Unreleased]
 
+### Added
+
+- Opt-in agent activity log. With `CLAUDE_OBSIDIAN_ACTIVITY_LOG=1`, the `Stop`
+  hook appends one bounded record per turn to `.vault-meta/activity/`, and
+  `activity summary` reports time per project for a day. The evening journal
+  copies it into daily-page properties and offers a `journal.base` days table.
+  See [docs/activity-log.md](docs/activity-log.md).
+
 ## [3.0.1] - 2026-10-21
 
 Restores the Claude plugin name `claude-obsidian`, so commands are

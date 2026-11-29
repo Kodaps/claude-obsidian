@@ -56,6 +56,9 @@ not convert the product repository into a user vault.
 
 ## Portable Agent Skills hosts
 
+For shared instruction loading, capability limits, and ChatGPT handoff, see
+[Shared workflows across agent hosts](agent-hosts.md).
+
 The installer defaults to a no-write preview for Codex, OpenCode, and Gemini:
 
 ```bash

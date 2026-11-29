@@ -74,6 +74,7 @@ Route the user's intent without silently broadening it:
 | Draft a cited glossary or consolidate overlapping notes | `wiki-ingest`, with an explicitly reviewed scope |
 | Roll up log entries | `wiki-fold` |
 | Work with a canvas | `canvas` |
+| Daily journaling or periodic journal reviews | `journal` |
 
 Query is read-only. Persistence from a query must be an explicit, separately
 scoped Save operation. Never capture a transcript or update the hot cache merely
