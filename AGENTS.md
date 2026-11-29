@@ -94,7 +94,8 @@ research merges require explicit consent.
 - `wiki/meta/ledgers/`: source and claim provenance.
 - `wiki/hot.md`: bounded recent context, never a transcript.
 - `wiki/log.md`: operation history, newest first.
-- `.vault-meta/`: ignored runtime locks, journals, indexes, queues, and config.
+- `.vault-meta/`: ignored runtime locks, journals, indexes, queues, config, and
+  opt-in agent activity records (`activity/`).
 
 Use Obsidian Flavored Markdown: flat YAML properties, `YYYY-MM-DD` dates,
 wikilinks, embeds, and valid callouts. Never fabricate evidence locators,

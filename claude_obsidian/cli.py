@@ -13,6 +13,9 @@ from pathlib import Path
 from typing import Any, Sequence
 
 from . import __version__
+from .activity import default_day as default_activity_day
+from .activity import record_hook_stdin, summarize
+from .activity import render_markdown as render_activity_markdown
 from .capture import (
     CaptureBudget,
     CaptureConfig,
@@ -294,7 +297,18 @@ def command_hook_session_start(args: argparse.Namespace) -> int:
 
 
 def command_hook_stop(args: argparse.Namespace) -> int:
+    record_hook_stdin(plugin_root=PLUGIN_ROOT)
     return emit_stop_status(plugin_root=PLUGIN_ROOT)
+
+
+def command_activity_summary(args: argparse.Namespace) -> int:
+    root = _selection(args).root
+    summary = summarize(root, args.date or default_activity_day())
+    if args.format == "markdown":
+        _emit(render_activity_markdown(summary).rstrip("\n"))
+    else:
+        _emit(summary)
+    return 0
 
 
 def command_lint(args: argparse.Namespace) -> int:
@@ -1089,6 +1103,16 @@ def build_parser() -> argparse.ArgumentParser:
     session_start.set_defaults(handler=command_hook_session_start)
     stop = hook_commands.add_parser("stop")
     stop.set_defaults(handler=command_hook_stop)
+
+    activity = subcommands.add_parser(
+        "activity", help="Summarize opt-in agent activity records without changing a vault"
+    )
+    activity_commands = activity.add_subparsers(dest="activity_command", required=True)
+    activity_summary = activity_commands.add_parser("summary")
+    _add_vault_argument(activity_summary)
+    activity_summary.add_argument("--date", help="Local day as YYYY-MM-DD (default: today)")
+    activity_summary.add_argument("--format", choices=("json", "markdown"), default="json")
+    activity_summary.set_defaults(handler=command_activity_summary)
 
     lint = subcommands.add_parser(
         "lint", help="Deterministically inspect an Obsidian vault"

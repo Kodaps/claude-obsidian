@@ -117,6 +117,28 @@ confidential figures). Ask before including any flagged line, and leave the line
 out of the seed if the user declines. The daily page itself keeps what the user
 said.
 
+## 3b. Agent activity (evening only)
+
+When the vault has activity records for today, the evening page also gets the
+day's agent activity. Records exist only when the user opted in with
+`CLAUDE_OBSIDIAN_ACTIVITY_LOG=1` (see [activity-log.md](../../docs/activity-log.md)).
+
+1. Run `python3 "$CORE" activity summary --vault "$VAULT" --date YYYY-MM-DD`
+   (read-only JSON). If `agent_turns` is 0, skip this step silently.
+2. Set these flat properties on the daily page from the JSON, verbatim:
+   `agent_sessions`, `agent_turns`, `agent_minutes`, `agent_wall_minutes`,
+   `agent_projects` (a list). Never estimate or round them yourself.
+3. Add or replace a `## Agent activity` section after the evening section with
+   the output of the same command plus `--format markdown`. It is machine
+   output: never put it inside an "In my words" section.
+4. In the evening spine, you may offer one line comparing the morning top
+   priority with where agent time went (for example "Most agent time went to
+   X, not the sales indicator"). State it as an observation from the numbers,
+   then let the user answer in their own words.
+
+Other numeric properties already on the page (for example ones the user types
+in, or a collector script fills) are preserved exactly. Never invent a value.
+
 ## 4. Preview and save (one transaction)
 
 Build one `claude-obsidian.transaction.v1` bundle with
@@ -171,6 +193,13 @@ tags:
 rotating_prompt: morning-fear
 themes:
   - ai-dev
+agent_sessions: 4
+agent_turns: 61
+agent_minutes: 212
+agent_wall_minutes: 140
+agent_projects:
+  - EcoTree
+  - claude-obsidian
 ---
 
 # Journal 2026-11-18
@@ -213,6 +242,8 @@ Previous: [[2026-11-17]] · Hub: [[journal]]
 - audience: ...
 - evidence:
 ```
+
+The `agent_*` properties appear only when step 3b ran.
 
 `rotating_prompt` records the prompt label used. When both sessions run on one
 page, store both as a list: `morning-fear`, `evening-surprise`. `themes` is the
@@ -275,3 +306,31 @@ Add a missing link to `wiki/index.md` under `## Journal`, linking
 `[[wiki/journal/journal|Journal]]`. Preserve any existing heading and links.
 Use vault-relative wikilinks in hub lists to avoid ambiguous date basenames.
 Create the hub and root link for a first review too, even without daily pages.
+
+## Days table (Obsidian Bases)
+
+When `wiki/journal/journal.base` is missing, offer once to create it so every
+daily page shows as a row and every property as a column. On yes, create it in
+its own transaction with `operation_type: base` (a markdown transaction may not
+write `.base` files), following [obsidian-bases](../obsidian-bases/SKILL.md):
+
+```yaml
+filters:
+  and:
+    - file.inFolder("wiki/journal")
+    - 'type == "session"'
+views:
+  - type: table
+    name: "Days"
+    order:
+      - file.name
+      - agent_minutes
+      - agent_wall_minutes
+      - agent_sessions
+      - agent_projects
+      - themes
+      - rotating_prompt
+```
+
+When the user adds their own numeric property to daily pages, offer to add it
+to `order` with a hash-bound `replace` in a base transaction.
